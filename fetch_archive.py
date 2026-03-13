@@ -93,8 +93,8 @@ def main():
     parser.add_argument("--source", default="nytimes_world",
                         choices=list(SECTION_FILTERS.keys()),
                         help="Source filter to apply (default: nytimes_world)")
-    parser.add_argument("--output-dir", default="./headlines",
-                        help="Root output directory (default: ./headlines)")
+    parser.add_argument("--output-dir", default="../NewsHeadlines_data/headlines",
+                        help="Root output directory (default: ../NewsHeadlines_data/headlines)")
     parser.add_argument("--limit", type=int, default=20,
                         help="Max headlines per day (default: 20)")
     parser.add_argument("--skip-existing", action="store_true",

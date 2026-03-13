@@ -77,8 +77,8 @@ def main():
                         help="Days to fetch back from yesterday (default: 7)")
     parser.add_argument("--limit", type=int, default=20,
                         help="Max headlines per day (default: 20)")
-    parser.add_argument("--output-dir", default="./headlines",
-                        help="Root output directory (default: ./headlines)")
+    parser.add_argument("--output-dir", default="../NewsHeadlines_data/headlines",
+                        help="Root output directory (default: ../NewsHeadlines_data/headlines)")
     parser.add_argument("--skip-existing", action="store_true",
                         help="Skip dates whose output file already exists")
     parser.add_argument("--theme", default="GEOPOLITICS",

@@ -105,8 +105,8 @@ def main():
     )
     parser.add_argument(
         "--output-dir",
-        default="./headlines",
-        help="Directory to save Markdown files (default: ./headlines)",
+        default="../NewsHeadlines_data/headlines",
+        help="Directory to save Markdown files (default: ../NewsHeadlines_data/headlines)",
     )
     parser.add_argument(
         "--skip-existing",

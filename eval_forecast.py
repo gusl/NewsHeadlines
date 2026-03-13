@@ -170,8 +170,8 @@ def main() -> None:
     )
     parser.add_argument("--source", default="nytimes_world",
                         help="Source subdirectory (default: nytimes_world)")
-    parser.add_argument("--output-dir", default="./headlines",
-                        help="Root headlines directory (default: ./headlines)")
+    parser.add_argument("--output-dir", default="../NewsHeadlines_data/headlines",
+                        help="Root headlines directory (default: ../NewsHeadlines_data/headlines)")
     parser.add_argument("--date", default=None,
                         help="Actual (test) date YYYY-MM-DD. Default: latest date from consecutive pairs.")
     parser.add_argument("--gaps", default="1,2,3,5,7,14",

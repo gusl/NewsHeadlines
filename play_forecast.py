@@ -2,16 +2,27 @@
 """Interactive headline forecasting game with Claude-based scoring."""
 
 import argparse
+import json
 import math
+import os
 import re
+import subprocess
 import sys
 from datetime import date, timedelta
 from pathlib import Path
 
 from openai import OpenAI
 
-_openai_client = OpenAI()
+_openai_client = None
 _SCORING_MODEL = "gpt-4o-mini"
+_CLAUDE_ENV = {k: v for k, v in os.environ.items() if k != "CLAUDECODE"}
+
+
+def _get_client():
+    global _openai_client
+    if _openai_client is None:
+        _openai_client = OpenAI()
+    return _openai_client
 
 # ANSI colors for informativeness display (empty when not a TTY or NO_COLOR set)
 _use_color = sys.stdout.isatty() and not os.environ.get("NO_COLOR")
@@ -162,8 +173,8 @@ def main():
     parser.add_argument("--date", default=None,
                         help="Context date (YYYY-MM-DD); actual day is date+1. "
                              "Defaults to most recent consecutive pair.")
-    parser.add_argument("--output-dir", default="./headlines",
-                        help="Root headlines directory (default: ./headlines)")
+    parser.add_argument("--output-dir", default="../NewsHeadlines_data/headlines",
+                        help="Root headlines directory (default: ../NewsHeadlines_data/headlines)")
     args = parser.parse_args()
 
     source_dir = Path(args.output_dir) / args.source
