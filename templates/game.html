@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LevSpot</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: #1a1a2e;
+      color: #eee;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 2rem 1rem;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 700px;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 2rem;
+    }
+
+    header h1 {
+      font-size: 1.8rem;
+      font-weight: 800;
+      color: #e94560;
+    }
+
+    header a {
+      color: #777;
+      font-size: 0.85rem;
+      text-decoration: none;
+    }
+
+    header a:hover { color: #aaa; }
+
+    .headline-box {
+      background: #16213e;
+      border: 1px solid #2a2a4a;
+      border-radius: 10px;
+      padding: 1.5rem;
+      margin-bottom: 1.8rem;
+    }
+
+    .headline-label {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: #777;
+      margin-bottom: 0.6rem;
+    }
+
+    .headline-date {
+      font-size: 0.78rem;
+      color: #e94560;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+      margin-bottom: 0.4rem;
+    }
+
+    .headline-text {
+      font-size: 1.35rem;
+      font-weight: 600;
+      line-height: 1.45;
+      color: #eee;
+    }
+
+    /* Timer */
+    .timer-row {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      margin-bottom: 1.2rem;
+      gap: 0.5rem;
+    }
+
+    .timer-label {
+      font-size: 0.8rem;
+      color: #777;
+    }
+
+    #timer {
+      font-size: 1.6rem;
+      font-weight: 700;
+      color: #eee;
+      min-width: 2.5rem;
+      text-align: right;
+      transition: color 0.3s;
+    }
+
+    #timer.urgent { color: #e94560; }
+
+    /* Word buttons */
+    .section-label {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: #777;
+      margin-bottom: 0.7rem;
+    }
+
+    .words-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 1.8rem;
+    }
+
+    .word-btn {
+      background: #2a2a4a;
+      border: 2px solid transparent;
+      border-radius: 6px;
+      color: #ccc;
+      cursor: pointer;
+      font-size: 0.95rem;
+      padding: 0.4rem 0.75rem;
+      transition: background 0.15s, border-color 0.15s, color 0.15s;
+    }
+
+    .word-btn:hover {
+      background: #3a3a5a;
+      color: #eee;
+    }
+
+    .word-btn.selected {
+      background: #e94560;
+      border-color: #e94560;
+      color: #fff;
+      font-weight: 600;
+    }
+
+    .word-index {
+      font-size: 0.7rem;
+      opacity: 0.6;
+      margin-right: 3px;
+    }
+
+    /* Original word input */
+    .original-row {
+      margin-bottom: 1.8rem;
+    }
+
+    label {
+      display: block;
+      font-size: 0.85rem;
+      color: #aaa;
+      margin-bottom: 0.4rem;
+    }
+
+    input[type="text"] {
+      background: #16213e;
+      border: 1px solid #2a2a4a;
+      border-radius: 6px;
+      color: #eee;
+      font-size: 1rem;
+      padding: 0.65rem 0.9rem;
+      outline: none;
+      width: 100%;
+      transition: border-color 0.2s;
+    }
+
+    input[type="text"]:focus { border-color: #e94560; }
+    input[type="text"]::placeholder { color: #444; }
+
+    /* Submit */
+    .submit-btn {
+      background: #e94560;
+      border: none;
+      border-radius: 8px;
+      color: #fff;
+      cursor: pointer;
+      font-size: 1.05rem;
+      font-weight: 600;
+      padding: 0.8rem 2rem;
+      width: 100%;
+      transition: background 0.2s, transform 0.1s;
+    }
+
+    .submit-btn:hover { background: #c73652; }
+    .submit-btn:active { transform: scale(0.98); }
+    .submit-btn:disabled { background: #555; cursor: not-allowed; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>LevSpot</h1>
+      <a href="/logout">Log out</a>
+    </header>
+
+    <div class="headline-box">
+      <div class="headline-label">Modified headline — one word has been changed</div>
+      <div class="headline-date">{{ headline_date }}</div>
+      <div class="headline-text">{{ modified_headline }}</div>
+    </div>
+
+    <div class="timer-row">
+      <span class="timer-label">Time remaining</span>
+      <span id="timer">{{ timeout }}</span>
+    </div>
+
+    <form id="guess-form" method="post" action="/guess">
+      <input type="hidden" name="word_index" id="word_index" value="-1">
+      <input type="hidden" name="timed_out" id="timed_out" value="0">
+
+      <div class="section-label">Which word was changed?</div>
+      <div class="words-grid">
+        {% for idx, word in words %}
+        <button type="button" class="word-btn" data-index="{{ idx }}" onclick="selectWord(this, {{ idx }})">
+          <span class="word-index">{{ idx }}</span>{{ word }}
+        </button>
+        {% endfor %}
+      </div>
+
+      <div class="original-row">
+        <label for="original_word">What was the original word? (optional)</label>
+        <input type="text" name="original_word" id="original_word" placeholder="Your guess…" autocomplete="off">
+      </div>
+
+      <button type="submit" class="submit-btn" id="submit-btn">Submit guess</button>
+    </form>
+  </div>
+
+  <script>
+    function selectWord(btn, idx) {
+      document.querySelectorAll('.word-btn').forEach(b => b.classList.remove('selected'));
+      btn.classList.add('selected');
+      document.getElementById('word_index').value = idx;
+    }
+
+    // Countdown timer
+    var remaining = {{ timeout }};
+    var timerEl = document.getElementById('timer');
+    var timedOutEl = document.getElementById('timed_out');
+    var submitBtn = document.getElementById('submit-btn');
+    var form = document.getElementById('guess-form');
+
+    var interval = setInterval(function () {
+      remaining -= 1;
+      timerEl.textContent = remaining;
+      if (remaining <= 5) {
+        timerEl.classList.add('urgent');
+      }
+      if (remaining <= 0) {
+        clearInterval(interval);
+        timedOutEl.value = '1';
+        submitBtn.disabled = true;
+        form.submit();
+      }
+    }, 1000);
+
+    // On manual submit: cancel timer, mark not timed out
+    form.addEventListener('submit', function () {
+      clearInterval(interval);
+      timedOutEl.value = '0';
+      submitBtn.disabled = true;
+    });
+  </script>
+</body>
+</html>

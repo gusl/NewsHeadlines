@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LevSpot — Result</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: #1a1a2e;
+      color: #eee;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 2rem 1rem;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 700px;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 2rem;
+    }
+
+    header h1 {
+      font-size: 1.8rem;
+      font-weight: 800;
+      color: #e94560;
+    }
+
+    header a {
+      color: #777;
+      font-size: 0.85rem;
+      text-decoration: none;
+    }
+
+    header a:hover { color: #aaa; }
+
+    .timeout-banner {
+      background: rgba(233, 69, 96, 0.15);
+      border: 1px solid #e94560;
+      border-radius: 8px;
+      color: #e94560;
+      font-size: 1.1rem;
+      font-weight: 600;
+      padding: 0.8rem 1.2rem;
+      margin-bottom: 1.5rem;
+      text-align: center;
+    }
+
+    .card {
+      background: #16213e;
+      border: 1px solid #2a2a4a;
+      border-radius: 10px;
+      padding: 1.4rem;
+      margin-bottom: 1.2rem;
+    }
+
+    .card-label {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: #777;
+      margin-bottom: 0.5rem;
+    }
+
+    .headline-date {
+      font-size: 0.78rem;
+      color: #e94560;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+      margin-bottom: 0.4rem;
+    }
+
+    .card-value {
+      font-size: 1.15rem;
+      font-weight: 500;
+      line-height: 1.45;
+      color: #eee;
+    }
+
+    /* Truth row */
+    .truth-row {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .word-tag {
+      background: #2a2a4a;
+      border-radius: 4px;
+      padding: 0.2rem 0.5rem;
+      font-weight: 600;
+      font-size: 0.95rem;
+    }
+
+    .word-tag.original { color: #f0a500; }
+    .word-tag.modified { color: #e94560; }
+
+    .arrow { color: #555; font-size: 1.1rem; }
+
+    /* Guess result */
+    .guess-row {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      border-radius: 4px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 0.2rem 0.55rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .badge.correct { background: rgba(0,200,100,0.2); color: #00c864; }
+    .badge.wrong   { background: rgba(233,69,96,0.2);  color: #e94560; }
+
+    /* Substantial */
+    .substantial-row {
+      font-size: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    /* Scores */
+    .scores-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+    }
+
+    .score-cell {
+      text-align: center;
+    }
+
+    .score-player {
+      font-size: 0.75rem;
+      color: #777;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 0.3rem;
+    }
+
+    .score-value {
+      font-size: 2rem;
+      font-weight: 800;
+    }
+
+    .score-value.positive { color: #00c864; }
+    .score-value.negative { color: #e94560; }
+    .score-value.zero     { color: #aaa; }
+
+    /* Play again */
+    .play-again {
+      display: block;
+      background: #e94560;
+      border-radius: 8px;
+      color: #fff;
+      font-size: 1.05rem;
+      font-weight: 600;
+      margin-top: 1.5rem;
+      padding: 0.8rem;
+      text-align: center;
+      text-decoration: none;
+      transition: background 0.2s;
+    }
+
+    .play-again:hover { background: #c73652; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>LevSpot</h1>
+      <a href="/logout">Log out</a>
+    </header>
+
+    {% if timed_out %}
+    <div class="timeout-banner">Time's up!</div>
+    {% endif %}
+
+    <!-- Headlines -->
+    <div class="card">
+      <div class="card-label">Original headline</div>
+      <div class="headline-date">{{ headline_date }}</div>
+      <div class="card-value">{{ headline }}</div>
+    </div>
+
+    <div class="card">
+      <div class="card-label">Modified headline</div>
+      <div class="headline-date">{{ headline_date }}</div>
+      <div class="card-value">{{ modified_headline }}</div>
+    </div>
+
+    <!-- Truth -->
+    <div class="card">
+      <div class="card-label">What actually changed — word {{ a_word_index }}</div>
+      <div class="truth-row">
+        <span class="word-tag original">{{ a_original_word }}</span>
+        <span class="arrow">&#8594;</span>
+        <span class="word-tag modified">{{ a_new_word }}</span>
+      </div>
+    </div>
+
+    <!-- B's guess -->
+    <div class="card">
+      <div class="card-label">Your guess</div>
+      <div class="guess-row">
+        {% if b_word_index == a_word_index %}
+          <span class="badge correct">Correct word</span>
+        {% else %}
+          <span class="badge wrong">Wrong word</span>
+        {% endif %}
+        <span>Word {{ b_word_index }} ("{{ b_guessed_word }}")</span>
+      </div>
+      {% if b_original_guess %}
+      <div style="margin-top:0.6rem; font-size:0.9rem; color:#aaa;">
+        Your original guess:
+        <strong style="color:{% if b_original_guess.lower() == a_original_word.lower() %}#00c864{% else %}#e94560{% endif %}">
+          {{ b_original_guess }}
+        </strong>
+        {% if b_original_guess.lower() == a_original_word.lower() %}
+          <span class="badge correct" style="margin-left:4px;">Correct</span>
+        {% else %}
+          <span class="badge wrong" style="margin-left:4px;">Wrong</span>
+        {% endif %}
+      </div>
+      {% endif %}
+    </div>
+
+    <!-- Substantial judgment -->
+    <div class="card">
+      <div class="card-label">Judge's ruling</div>
+      <div class="substantial-row">
+        {% if substantial %}
+          <span class="badge correct">Substantial</span>
+          <span style="color:#aaa; font-size:0.9rem;">The change meaningfully altered the headline.</span>
+        {% else %}
+          <span class="badge wrong">Not substantial</span>
+          <span style="color:#aaa; font-size:0.9rem;">The change was too minor — you win this one.</span>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Scores -->
+    <div class="card">
+      <div class="card-label">Round scores</div>
+      <div class="scores-grid">
+        <div class="score-cell">
+          <div class="score-player">AI (Player A)</div>
+          <div class="score-value {% if a_score > 0 %}positive{% elif a_score < 0 %}negative{% else %}zero{% endif %}">
+            {{ "%+d" | format(a_score) }}
+          </div>
+        </div>
+        <div class="score-cell">
+          <div class="score-player">You (Player B)</div>
+          <div class="score-value {% if b_score > 0 %}positive{% elif b_score < 0 %}negative{% else %}zero{% endif %}">
+            {{ "%+d" | format(b_score) }}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <a href="/game" class="play-again">Play again</a>
+  </div>
+</body>
+</html>

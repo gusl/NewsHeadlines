@@ -48,13 +48,17 @@ def format_markdown(articles, date_str, source_name="GDELT Geopolitics"):
 
 def fetch_day(gd, date_str, args):
     """Fetch articles for a single date string 'YYYY-MM-DD'. Returns list of dicts."""
-    f = Filters(
-        theme=args.theme,
+    kwargs = dict(
         start_date=date_str,
         end_date=date_str,
         language=args.language,
         num_records=args.limit,
     )
+    if args.theme:
+        kwargs["theme"] = args.theme
+    if args.keyword:
+        kwargs["keyword"] = args.keyword
+    f = Filters(**kwargs)
     try:
         df = gd.article_search(f)
     except Exception as e:
@@ -81,13 +85,20 @@ def main():
                         help="Root output directory (default: ../NewsHeadlines_data/headlines)")
     parser.add_argument("--skip-existing", action="store_true",
                         help="Skip dates whose output file already exists")
-    parser.add_argument("--theme", default="GEOPOLITICS",
-                        help="GDELT theme code (default: GEOPOLITICS)")
+    parser.add_argument("--theme", default=None,
+                        help="GDELT theme code (e.g. GEOPOLITICS). Omit to fetch all news.")
+    parser.add_argument("--keyword", default=None,
+                        help="Keyword filter (alternative to --theme).")
     parser.add_argument("--language", default="English",
                         help="Filter by language (default: English)")
     args = parser.parse_args()
 
-    source_key = "gdelt_geopolitics"
+    if args.theme:
+        source_key = f"gdelt_{args.theme.lower()}"
+    elif args.keyword:
+        source_key = f"gdelt_{args.keyword.lower().replace(' ', '_')}"
+    else:
+        source_key = "gdelt_all"
     output_dir = Path(args.output_dir) / source_key
     output_dir.mkdir(parents=True, exist_ok=True)
 
